@@ -197,12 +197,78 @@
       pointer-events: none;
     }
 
+    /* Tablet y móvil */
     @media (max-width: 768px) {
-      .contenedor { flex-direction: column; }
-      .lado-izquierdo { max-width: 100%; min-height: 40vh; }
-      .lado-derecho { padding: 1.5rem; align-items: flex-start; }
-      .lado-derecho .gif-derecho { max-height: 40vh; }
+      .borde-corazones {
+        height: 40px;
+        padding: 0 8px;
+      }
+      .borde-corazones .corazon { font-size: 22px; }
+
+      .contenedor {
+        flex-direction: column;
+        padding-top: 40px;
+        padding-bottom: 40px;
+        height: 100vh;
+      }
+      .lado-izquierdo {
+        max-width: 100%;
+        flex: 0 0 38vh;
+        min-height: 35vh;
+      }
+      .lado-derecho {
+        flex: 1;
+        padding: 1rem 1.25rem;
+        min-height: 0;
+        justify-content: center;
+      }
+      .lado-derecho .contenedor-gif { margin-bottom: 0.75rem; }
+      .lado-derecho .gif-derecho {
+        width: 65%;
+        max-width: 220px;
+        max-height: 28vh;
+        object-fit: contain;
+      }
+      .lado-derecho h1 { font-size: 1.5rem; margin-bottom: 0.5rem; }
+      .lado-derecho p { font-size: 0.95rem; line-height: 1.5; }
+      .lado-derecho .texto-debajo { max-width: 100%; }
+
+      .btn-musica {
+        bottom: 16px;
+        right: 16px;
+        left: 16px;
+        width: auto;
+        padding: 10px 20px;
+        font-size: 0.9rem;
+      }
+      .overlay-musica p { font-size: 1rem; padding: 1.5rem; }
       .musica iframe { width: 280px; height: 157px; }
+    }
+
+    /* Móvil pequeño */
+    @media (max-width: 480px) {
+      .borde-corazones { height: 36px; }
+      .borde-corazones .corazon { font-size: 18px; }
+
+      .contenedor { padding-top: 36px; padding-bottom: 36px; }
+      .lado-izquierdo { flex: 0 0 32vh; min-height: 28vh; }
+      .lado-derecho { padding: 0.75rem 1rem; }
+      .lado-derecho .gif-derecho { max-width: 180px; max-height: 24vh; }
+      .lado-derecho h1 { font-size: 1.25rem; }
+      .lado-derecho p { font-size: 0.875rem; }
+
+      .btn-musica { padding: 8px 16px; font-size: 0.85rem; bottom: 12px; right: 12px; left: 12px; }
+      .overlay-musica p { font-size: 0.9rem; padding: 1rem; }
+    }
+
+    /* Orientación horizontal en móvil (pantalla corta) */
+    @media (max-width: 768px) and (max-height: 500px) {
+      .contenedor { flex-direction: row; }
+      .lado-izquierdo { flex: 0 0 45%; min-height: 0; }
+      .lado-derecho { flex: 1; padding: 0.5rem 1rem; }
+      .lado-derecho .gif-derecho { max-height: 20vh; max-width: 120px; }
+      .lado-derecho h1 { font-size: 1.1rem; }
+      .lado-derecho p { font-size: 0.8rem; }
     }
   </style>
 </head>
