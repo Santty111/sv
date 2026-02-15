@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Para ti</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    html, body {
+      height: 100%;
+      overflow: hidden;
+    }
+
+    body {
+      background: #000;
+      color: #fff;
+      font-family: Georgia, serif;
+      min-height: 100vh;
+    }
+
+    /* Franjas de corazones que ocupan todo el ancho superior e inferior */
+    .borde-corazones {
+      position: fixed;
+      left: 0;
+      right: 0;
+      width: 100%;
+      height: 56px;
+      z-index: 10;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 16px;
+      background: #000;
+    }
+
+    .borde-corazones.arriba { top: 0; }
+    .borde-corazones.abajo { bottom: 0; }
+
+    .borde-corazones .corazon {
+      font-size: 32px;
+      color: #e91e63;
+      animation: latido 0.8s ease-in-out infinite;
+      flex-shrink: 0;
+    }
+
+    .borde-corazones .corazon:nth-child(odd) { animation-delay: 0.15s; }
+    .borde-corazones .corazon:nth-child(3n) { animation-delay: 0.3s; }
+    .borde-corazones .corazon:nth-child(4n) { animation-delay: 0.45s; }
+
+    @keyframes latido {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.25); opacity: 0.9; }
+    }
+
+    /* Contenedor principal: GIF izquierda + texto derecha, sin scroll */
+    .contenedor {
+      display: flex;
+      height: 100vh;
+      padding-top: 56px;
+      padding-bottom: 56px;
+      overflow: hidden;
+    }
+
+    /* Lado izquierdo: GIF a pantalla completa en altura */
+    .lado-izquierdo {
+      flex: 0 0 50%;
+      max-width: 50%;
+      min-height: calc(100vh - 112px);
+      position: relative;
+    }
+
+    .lado-izquierdo img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center;
+      display: block;
+    }
+
+    /* Lado derecho: GIF centrado y texto debajo */
+    .lado-derecho {
+      flex: 1;
+      padding: 2rem 3rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-width: 0;
+      min-height: 0;
+      overflow: hidden;
+    }
+
+    .lado-derecho .contenedor-gif {
+      width: 100%;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      margin-bottom: 1.5rem;
+    }
+
+    .lado-derecho .gif-derecho {
+      width: 50%;
+      max-width: 50%;
+      object-fit: contain;
+      display: block;
+      margin: 0 auto;
+    }
+
+    .lado-derecho .texto-debajo {
+      width: 100%;
+      max-width: 400px;
+      text-align: center;
+    }
+
+    .lado-derecho h1 {
+      font-size: 2rem;
+      margin-bottom: 1rem;
+      font-weight: normal;
+    }
+
+    .lado-derecho p {
+      font-size: 1.1rem;
+      line-height: 1.7;
+    }
+
+    /* Música: reproductor fijo */
+    .musica {
+      position: fixed;
+      bottom: 60px;
+      right: 20px;
+      z-index: 20;
+      border-radius: 8px;
+      overflow: hidden;
+      box-shadow: 0 4px 20px rgba(255,255,255,0.1);
+    }
+
+    .musica iframe {
+      width: 320px;
+      height: 180px;
+      border: none;
+    }
+
+    /* Botón para iniciar música de fondo (necesario por políticas del navegador) */
+    .btn-musica {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      z-index: 25;
+      padding: 12px 24px;
+      background: #e91e63;
+      color: #fff;
+      border: none;
+      border-radius: 24px;
+      font-size: 1rem;
+      font-family: Georgia, serif;
+      cursor: pointer;
+      box-shadow: 0 4px 16px rgba(233, 30, 99, 0.5);
+    }
+
+    .btn-musica:hover { background: #c2185b; }
+    .btn-musica.oculto { display: none; }
+
+    /* Overlay para desbloquear música con un toque (políticas del navegador) */
+    .overlay-musica {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: rgba(0,0,0,0.75);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: opacity 0.4s;
+    }
+    .overlay-musica.oculto { pointer-events: none; opacity: 0; }
+    .overlay-musica p {
+      font-size: 1.25rem;
+      color: #fff;
+      text-align: center;
+      padding: 2rem;
+    }
+
+    .musica.mini {
+      bottom: 24px;
+      right: 24px;
+    }
+
+    .musica.mini iframe {
+      width: 0;
+      height: 0;
+      position: absolute;
+      pointer-events: none;
+    }
+
+    @media (max-width: 768px) {
+      .contenedor { flex-direction: column; }
+      .lado-izquierdo { max-width: 100%; min-height: 40vh; }
+      .lado-derecho { padding: 1.5rem; align-items: flex-start; }
+      .lado-derecho .gif-derecho { max-height: 40vh; }
+      .musica iframe { width: 280px; height: 157px; }
+    }
+  </style>
+</head>
+<body>
+  <!-- Corazones: ocupan todo el ancho superior -->
+  <div class="borde-corazones arriba" aria-hidden="true">
+    <span class="corazon">♥</span><span class="corazon">♥</span><span class="corazon">♥</span><span class="corazon">♥</span><span class="corazon">♥</span><span class="corazon">♥</span><span class="corazon">♥</span><span class="corazon">♥</span><span class="corazon">♥</span><span class="corazon">♥</span><span class="corazon">♥</span><span class="corazon">♥</span><span class="corazon">♥</span><span class="corazon">♥</span><span class="corazon">♥</span><span class="corazon">♥</span><span class="corazon">♥</span><span class="corazon">♥</span><span class="corazon">♥</span><span class="corazon">♥</span><span class="corazon">♥</span><span class="corazon">♥</span><span class="corazon">♥</span><span class="corazon">♥</span><span class="corazon">♥</span><span class="corazon">♥</span>
+  </div>
+  <!-- Corazones: ocupan todo el ancho inferior -->
+  <div class="borde-corazones abajo" aria-hidden="true">
+    <span class="corazon">♥</span><span class="corazon">♥</span><span class="corazon">♥</span><span class="corazon">♥</span><span class="corazon">♥</span><span class="corazon">♥</span><span class="corazon">♥</span><span class="corazon">♥</span><span class="corazon">♥</span><span class="corazon">♥</span><span class="corazon">♥</span><span class="corazon">♥</span><span class="corazon">♥</span><span class="corazon">♥</span><span class="corazon">♥</span><span class="corazon">♥</span><span class="corazon">♥</span><span class="corazon">♥</span><span class="corazon">♥</span><span class="corazon">♥</span><span class="corazon">♥</span><span class="corazon">♥</span><span class="corazon">♥</span><span class="corazon">♥</span><span class="corazon">♥</span><span class="corazon">♥</span><span class="corazon">♥</span><span class="corazon">♥</span>
+  </div>
+
+  <div class="contenedor">
+    <div class="lado-izquierdo">
+      <img src="output-onlinegiftools (1).gif" alt="">
+    </div>
+    <div class="lado-derecho">
+      <div class="contenedor-gif">
+        <img class="gif-derecho" src="2.gif" alt="">
+      </div>
+      <div class="texto-debajo">
+        <h1>Pa ti</h1>
+        <p>
+          Feliz San Valentin Gabita Del Salto <p>De tu amigo Chumono :D</p>
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Música: Aiivawn - Can't Take My Eyes Off You. Autoplay al cargar; si el navegador lo bloquea, se pide un toque. -->
+  <audio id="musicaFondo" loop autoplay>
+    <source src="1.mp3" type="audio/mpeg">
+  </audio>
+  <button type="button" class="btn-musica oculto" id="btnMusica" aria-label="Pausar música">⏸ Pausar música</button>
+
+  <!-- Si no hay musica.mp3, se puede abrir YouTube -->
+  <div class="musica mini" id="contenedorYoutube" style="display: none;">
+    <iframe id="ytFrame" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope" allowfullscreen></iframe>
+  </div>
+
+  <!-- Overlay: un toque para permitir que suene la música (obligatorio en la mayoría de navegadores) -->
+  <div class="overlay-musica" id="overlayMusica">
+    <p>Toca la pantalla para escuchar la música</p>
+  </div>
+
+  <script>
+    (function() {
+      var audio = document.getElementById("musicaFondo");
+      var btn = document.getElementById("btnMusica");
+      var overlay = document.getElementById("overlayMusica");
+      var ytContainer = document.getElementById("contenedorYoutube");
+      var ytFrame = document.getElementById("ytFrame");
+      var yaDesbloqueado = false;
+
+      function usarYouTube() {
+        ytFrame.src = "https://www.youtube.com/embed/lPppXzTYeIY?autoplay=1";
+        ytContainer.style.display = "block";
+        ytContainer.classList.remove("mini");
+        ytFrame.style.width = "320px";
+        ytFrame.style.height = "180px";
+        ytFrame.style.position = "relative";
+        overlay.classList.add("oculto");
+        btn.classList.add("oculto");
+      }
+
+      function quitarOverlayYReproducir() {
+        if (yaDesbloqueado) return;
+        yaDesbloqueado = true;
+        overlay.classList.add("oculto");
+        if (audio.error && audio.error.code === 4) {
+          usarYouTube();
+          return;
+        }
+        audio.play().then(function() {
+          btn.classList.remove("oculto");
+          btn.textContent = "⏸ Pausar música";
+        }).catch(function() {});
+      }
+
+      overlay.addEventListener("click", function() {
+        if (overlay.querySelector("small")) usarYouTube();
+        else quitarOverlayYReproducir();
+      });
+      overlay.addEventListener("touchstart", function(e) {
+        if (overlay.querySelector("small")) { e.preventDefault(); usarYouTube(); }
+        else quitarOverlayYReproducir();
+      }, { passive: false });
+
+      // Intentar autoplay al cargar (algunos navegadores lo permiten)
+      audio.play().then(function() {
+        yaDesbloqueado = true;
+        overlay.classList.add("oculto");
+        btn.classList.remove("oculto");
+      }).catch(function() {
+        // Si falla, el overlay pide un toque
+      });
+
+      audio.addEventListener("play", function() {
+        btn.textContent = "⏸ Pausar música";
+      });
+      audio.addEventListener("pause", function() {
+        btn.textContent = "▶ Reproducir música";
+      });
+
+      audio.addEventListener("error", function() {
+        overlay.innerHTML = "<p>Toca para abrir la canción en YouTube.<br><small>Guarda la canción como <strong>musica.mp3</strong> en esta carpeta para que suene aquí.</small></p>";
+      });
+
+      btn.addEventListener("click", function() {
+        if (audio.paused) {
+          audio.play();
+        } else {
+          audio.pause();
+        }
+      });
+    })();
+  </script>
+</body>
+</html>
